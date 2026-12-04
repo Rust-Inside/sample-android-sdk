@@ -46,4 +46,6 @@ cd example
 
 Android 앱에는 인터넷 권한을 선언하고 HTTP 호출은 백그라운드에서 실행하세요. 에뮬레이터에서 호스트 주소는 `10.0.2.2`입니다.
 
+첨부 예제는 서버 main의 업로드 API를 사용합니다. `SAMPLE_ATTACHMENT`에 파일의 절대 경로를 설정하면 CLI가 신고 후 서버 정책을 읽어 허용되는 파일을 첨부합니다.
+
 [예제 코드](https://github.com/Rust-Inside/sample-android-sdk/blob/main/example/src/main/kotlin/ReportExample.kt) · [GitHub Release](https://github.com/Rust-Inside/sample-android-sdk/releases/tag/v0.4.0) · [서버 실행](https://github.com/Rust-Inside/sample-server-sdk)

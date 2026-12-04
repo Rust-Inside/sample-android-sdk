@@ -1,6 +1,7 @@
 import dev.rustinside.sample_rust_coresdk.apis.DefaultApi
 import dev.rustinside.sample_rust_coresdk.models.ReportReason
 import dev.rustinside.sample_rust_coresdk.models.ReportRequest
+import java.io.File
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
@@ -29,6 +30,10 @@ fun main() {
             }
             val receipt = api.report(ReportRequest(targetId = id, reason = ReportReason.SPAM))
             println("${profile.displayName} · ${receipt.reportId}")
+            System.getenv("SAMPLE_ATTACHMENT")?.takeIf { it.isNotEmpty() }?.let { path ->
+                val attachment = ReportMediaClient(origin, http).upload(receipt.reportId, File(path))
+                println("Attachment $attachment")
+            }
         }
     } finally {
         http.dispatcher.executorService.shutdown()

@@ -46,4 +46,6 @@ cd example
 
 In an Android app, declare the internet permission and run HTTP calls off the main thread. An emulator reaches the host at `10.0.2.2`.
 
+The attachment example uses the upload endpoints on the server’s main branch. Set `SAMPLE_ATTACHMENT` to an absolute file path for the CLI to check the server policy and attach the file after reporting.
+
 [Example](https://github.com/Rust-Inside/sample-android-sdk/blob/main/example/src/main/kotlin/ReportExample.kt) · [GitHub Release](https://github.com/Rust-Inside/sample-android-sdk/releases/tag/v0.4.0) · [Run the server](https://github.com/Rust-Inside/sample-server-sdk)
