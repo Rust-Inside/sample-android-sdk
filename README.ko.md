@@ -22,7 +22,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.rustinside:sample-rust-core-android:0.4.0")
+    implementation("dev.rustinside:sample-rust-core-android:0.5.0")
 }
 ```
 
@@ -33,6 +33,14 @@ val api = DefaultApi(origin, authenticatedHttpClient)
 if (api.canReport(viewerId, authorId)) {
     val receipt = api.report(ReportRequest(targetId = id, reason = ReportReason.SPAM))
 }
+```
+
+## 사진·동영상 첨부
+
+파일 선택기에 표시할 확장자와 크기 제한은 `api.uploadPolicy()`로 조회합니다. 신고 접수번호와 선택한 파일(`java.io.File`)을 넘기면 SDK가 최신 정책을 확인하고 파일을 전송합니다. 반환값의 `attachmentId`가 첨부 번호입니다.
+
+```kotlin
+val attachment = api.uploadAttachment(receipt.reportId, file)
 ```
 
 ## 예제 실행
@@ -46,6 +54,6 @@ cd example
 
 Android 앱에는 인터넷 권한을 선언하고 HTTP 호출은 백그라운드에서 실행하세요. 에뮬레이터에서 호스트 주소는 `10.0.2.2`입니다.
 
-첨부 예제는 서버 main의 업로드 API를 사용합니다. `SAMPLE_ATTACHMENT`에 파일의 절대 경로를 설정하면 CLI가 신고 후 서버 정책을 읽어 허용되는 파일을 첨부합니다.
+CLI에서 파일을 첨부하려면 실행 전에 `SAMPLE_ATTACHMENT`에 파일의 절대 경로를 설정하세요.
 
-[예제 코드](https://github.com/Rust-Inside/sample-android-sdk/blob/main/example/src/main/kotlin/ReportExample.kt) · [GitHub Release](https://github.com/Rust-Inside/sample-android-sdk/releases/tag/v0.4.0) · [서버 실행](https://github.com/Rust-Inside/sample-server-sdk)
+[예제 코드](https://github.com/Rust-Inside/sample-android-sdk/blob/main/example/src/main/kotlin/ReportExample.kt) · [GitHub Release](https://github.com/Rust-Inside/sample-android-sdk/releases/tag/v0.5.0) · [서버 실행](https://github.com/Rust-Inside/sample-server-sdk)

@@ -22,7 +22,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.rustinside:sample-rust-core-android:0.4.0")
+    implementation("dev.rustinside:sample-rust-core-android:0.5.0")
 }
 ```
 
@@ -33,6 +33,14 @@ val api = DefaultApi(origin, authenticatedHttpClient)
 if (api.canReport(viewerId, authorId)) {
     val receipt = api.report(ReportRequest(targetId = id, reason = ReportReason.SPAM))
 }
+```
+
+## Attach a photo or video
+
+Use `api.uploadPolicy()` to populate the picker. Pass the report ID and selected file (`java.io.File`) to the same client. The SDK checks the latest policy and returns an `attachmentId` after uploading.
+
+```kotlin
+val attachment = api.uploadAttachment(receipt.reportId, file)
 ```
 
 ## Run the example
@@ -46,6 +54,6 @@ cd example
 
 In an Android app, declare the internet permission and run HTTP calls off the main thread. An emulator reaches the host at `10.0.2.2`.
 
-The attachment example uses the upload endpoints on the server’s main branch. Set `SAMPLE_ATTACHMENT` to an absolute file path for the CLI to check the server policy and attach the file after reporting.
+To attach a file from the CLI, set `SAMPLE_ATTACHMENT` to its absolute path before running the example.
 
-[Example](https://github.com/Rust-Inside/sample-android-sdk/blob/main/example/src/main/kotlin/ReportExample.kt) · [GitHub Release](https://github.com/Rust-Inside/sample-android-sdk/releases/tag/v0.4.0) · [Run the server](https://github.com/Rust-Inside/sample-server-sdk)
+[Example](https://github.com/Rust-Inside/sample-android-sdk/blob/main/example/src/main/kotlin/ReportExample.kt) · [GitHub Release](https://github.com/Rust-Inside/sample-android-sdk/releases/tag/v0.5.0) · [Run the server](https://github.com/Rust-Inside/sample-server-sdk)

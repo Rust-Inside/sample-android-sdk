@@ -31,8 +31,8 @@ fun main() {
             val receipt = api.report(ReportRequest(targetId = id, reason = ReportReason.SPAM))
             println("${profile.displayName} · ${receipt.reportId}")
             System.getenv("SAMPLE_ATTACHMENT")?.takeIf { it.isNotEmpty() }?.let { path ->
-                val attachment = ReportMediaClient(origin, http).upload(receipt.reportId, File(path))
-                println("Attachment $attachment")
+                val attachment = api.uploadAttachment(receipt.reportId, File(path))
+                println("Attachment ${attachment.attachmentId}")
             }
         }
     } finally {
