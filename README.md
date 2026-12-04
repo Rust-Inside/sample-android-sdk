@@ -1,4 +1,4 @@
-# Kotlin / Android SDK · v0.3.0
+# Kotlin / Android SDK
 
 [한국어](README.ko.md)
 
@@ -12,21 +12,24 @@ With JDK 17, run this from the repository root to download the library for the e
 bash example/prepare.sh
 ```
 
-## Read a profile and report a post
+## Shared report rule
+
+The Kotlin/JVM example loads the host Rust library with JNA on macOS or Linux. Both the app and the server use that function to reject self-reports.
 
 ```kotlin
-val api = DefaultApi(origin, http)
-val profile = api.getMe()
-val receipt = api.report(ReportRequest(targetId = "post-42", reason = ReportReason.SPAM))
+if (policy.report_can_report(viewerId, authorId).toInt() != 0) {
+    val receipt = api.report(ReportRequest(targetId = id, reason = ReportReason.SPAM))
+}
 ```
 
-OkHttp sends the Bearer token. On Android, declare INTERNET and call the SDK off the main thread. The server returns a receipt after saving the report in SQLite. An emulator reaches the host at `10.0.2.2`. Use HTTPS or allow cleartext HTTP in debug builds.
+For Android devices, bundle the .so for each device ABI, declare INTERNET and make SDK calls off the main thread. Use `10.0.2.2` for the host on an emulator, with HTTPS or debug-only cleartext access.
 
 ## Run the example
 
-Start the [Rust server](https://github.com/Rust-Inside/sample-rust-core). Set the same `SAMPLE_API_TOKEN` in your shell and run the example from main. `SAMPLE_API_ORIGIN` defaults to `http://127.0.0.1:8080`.
+Clone [sample-rust-core](https://github.com/Rust-Inside/sample-rust-core) next to this repository and run its main branch. Install rustup. Set the same `SAMPLE_API_TOKEN` in the example shell. `SAMPLE_API_ORIGIN` defaults to `http://127.0.0.1:8080`.
 
 ```sh
+bash ../sample-rust-core/scripts/build-policy.sh native example/vendor
 cd example
 bash vendor/sample-rust-core-android/gradlew run
 ```
