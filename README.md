@@ -1,48 +1,34 @@
-# Sample Rust Core · Android SDK
+# Kotlin / Android SDK · v0.3.0
 
 [한국어](README.ko.md)
 
-Call `account.getMe()` from Kotlin to fetch the signed-in user's profile. Rust Inside builds the Android SDK from the sample Rust library and publishes it here as an AAR. The package includes the Kotlin bindings and native libraries for `arm64-v8a` and `x86_64`. It requires Android API level 23 or later. [Rust implementation](https://github.com/Rust-Inside/sample-rust-core/blob/v0.2.0/src/api.rs)
+Use this HTTP client to read the signed-in profile and submit a post report. The Rust server saves the report in SQLite and returns a receipt.
 
-## Add the SDK with Gradle
+## Installation
 
-Gradle can download the AAR and its Ivy descriptor directly from GitHub Releases. Add the following Ivy repository to `dependencyResolutionManagement.repositories` in `settings.gradle.kts`. Include `mavenCentral()` in the same block for Kotlin, coroutines, and JNA. [Release v0.2.0](https://github.com/Rust-Inside/sample-android-sdk/releases/tag/v0.2.0)
+Download the Kotlin Gradle library below. The example includes it as a composite build and links the HTTP client. Run these commands from this repository with JDK 17.
 
-```kotlin
-ivy {
-    url = uri("https://github.com/Rust-Inside/sample-android-sdk/releases/download")
-    patternLayout {
-        ivy("v[revision]/[module]-[revision].xml")
-        artifact("v[revision]/[artifact]-[revision].[ext]")
-    }
-    metadataSources { ivyDescriptor() }
-    content { includeModule("dev.rustinside.sample_rust_coresdk", "sample-rust-core-android") }
-}
+```sh
+bash example/prepare.sh
 ```
 
-Add the dependency to your app module's `build.gradle.kts`.
+## Read a profile and report a post
 
 ```kotlin
-dependencies {
-    implementation("dev.rustinside.sample_rust_coresdk:sample-rust-core-android:0.2.0")
-}
+val api = DefaultApi(origin, http)
+val profile = api.getMe()
+val receipt = api.report(ReportRequest(targetId = "post-42", reason = ReportReason.SPAM))
 ```
 
-## Fetch a profile
+The example sets the Bearer header on its own OkHttp client. In Android, add the INTERNET manifest permission and call the synchronous SDK on a background dispatcher. An emulator can reach the host through `10.0.2.2`. For local HTTP, configure debug-only cleartext access or use HTTPS.
 
-Add `<uses-permission android:name="android.permission.INTERNET" />` to your app's `AndroidManifest.xml`. Call `getMe()` from a coroutine, passing your account server's origin and the user's access token to the client.
+## Run the example
 
-```kotlin
-import dev.rustinside.sample_rust_coresdk.AccountClient
+Start the [Rust server](https://github.com/Rust-Inside/sample-rust-core), set the same `SAMPLE_API_TOKEN` in the example shell, and run from the default branch of this repository. `SAMPLE_API_ORIGIN` defaults to `http://127.0.0.1:8080`.
 
-suspend fun profileName(apiOrigin: String, accessToken: String): String =
-    AccountClient(apiOrigin, "Bearer $accessToken").use { account ->
-        account.getMe().displayName
-    }
+```sh
+cd example
+bash vendor/sample-rust-core-android/gradlew run
 ```
 
-The Rust library sends the bearer token with `GET /v1/me`. You can read `id`, `handle`, and `displayName` from the returned profile. If the request fails, `getMe()` throws a Kotlin exception.
-
-## License
-
-[MIT](LICENSE)
+[Example source](https://github.com/Rust-Inside/sample-android-sdk/blob/main/example/src/main/kotlin/ReportExample.kt) · [v0.3.0 release](https://github.com/Rust-Inside/sample-android-sdk/releases/tag/v0.3.0) · [MIT](LICENSE)

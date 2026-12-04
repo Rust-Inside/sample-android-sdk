@@ -1,48 +1,34 @@
-# Sample Rust Core · Android SDK
+# Kotlin / Android SDK · v0.3.0
 
 [English](README.md)
 
-Kotlin에서 `account.getMe()`를 호출하면 로그인한 사용자의 프로필을 받습니다. Rust Inside는 샘플 Rust 라이브러리로 Android SDK를 빌드해 이 저장소에 AAR로 배포합니다. AAR에는 Kotlin 바인딩과 `arm64-v8a`·`x86_64`용 네이티브 라이브러리가 들어 있습니다. Android API 23 이상을 지원합니다. [Rust 구현](https://github.com/Rust-Inside/sample-rust-core/blob/v0.2.0/src/api.rs)
+Rust 서버에서 내 프로필을 조회하고 게시물을 신고하는 HTTP 클라이언트입니다. 서버가 SQLite에 신고를 저장하면 접수증을 받습니다.
 
-## Gradle에 추가하기
+## 설치
 
-Gradle이 GitHub Releases에서 AAR과 Ivy 메타데이터를 직접 받습니다. `settings.gradle.kts`의 `dependencyResolutionManagement.repositories`에 아래 Ivy 저장소를 추가하세요. 같은 블록에 `mavenCentral()`도 있어야 Kotlin, 코루틴, JNA 의존성을 받을 수 있습니다. [v0.2.0 릴리스](https://github.com/Rust-Inside/sample-android-sdk/releases/tag/v0.2.0)
+아래 명령으로 Kotlin Gradle 라이브러리를 받으세요. 예제는 이를 Gradle 복합 빌드로 연결하고 HTTP 클라이언트를 추가합니다. JDK 17을 준비한 뒤 이 저장소에서 실행하세요.
 
-```kotlin
-ivy {
-    url = uri("https://github.com/Rust-Inside/sample-android-sdk/releases/download")
-    patternLayout {
-        ivy("v[revision]/[module]-[revision].xml")
-        artifact("v[revision]/[artifact]-[revision].[ext]")
-    }
-    metadataSources { ivyDescriptor() }
-    content { includeModule("dev.rustinside.sample_rust_coresdk", "sample-rust-core-android") }
-}
+```sh
+bash example/prepare.sh
 ```
 
-앱 모듈의 `build.gradle.kts`에 의존성을 추가합니다.
+## 프로필 조회와 신고
 
 ```kotlin
-dependencies {
-    implementation("dev.rustinside.sample_rust_coresdk:sample-rust-core-android:0.2.0")
-}
+val api = DefaultApi(origin, http)
+val profile = api.getMe()
+val receipt = api.report(ReportRequest(targetId = "post-42", reason = ReportReason.SPAM))
 ```
 
-## 프로필 조회
+예제는 전용 OkHttp 클라이언트에 Bearer 헤더를 넣습니다. Android 앱에서는 INTERNET 권한을 선언하고 동기 SDK를 백그라운드 디스패처에서 호출하세요. 에뮬레이터는 `10.0.2.2`로 개발 머신에 접근합니다. 로컬 HTTP에는 디버그 전용 평문 통신 설정이나 HTTPS가 필요합니다.
 
-앱의 `AndroidManifest.xml`에 `<uses-permission android:name="android.permission.INTERNET" />`를 추가하세요. 클라이언트에 계정 서버 주소와 사용자의 액세스 토큰을 넘기고, 코루틴에서 `getMe()`를 호출합니다.
+## 실행 예제
 
-```kotlin
-import dev.rustinside.sample_rust_coresdk.AccountClient
+먼저 [Rust 서버](https://github.com/Rust-Inside/sample-rust-core/blob/main/README.ko.md)를 실행하세요. 서버에 설정한 `SAMPLE_API_TOKEN`을 예제 셸에도 설정하고 이 저장소의 기본 브랜치에서 아래 명령을 실행합니다. 주소는 `SAMPLE_API_ORIGIN`으로 바꿀 수 있고 기본값은 `http://127.0.0.1:8080`입니다.
 
-suspend fun profileName(apiOrigin: String, accessToken: String): String =
-    AccountClient(apiOrigin, "Bearer $accessToken").use { account ->
-        account.getMe().displayName
-    }
+```sh
+cd example
+bash vendor/sample-rust-core-android/gradlew run
 ```
 
-Rust 라이브러리가 인증 헤더를 붙여 `GET /v1/me`를 요청합니다. 응답에서 `id`, `handle`, `displayName`을 읽을 수 있고, 요청이 실패하면 `getMe()`가 Kotlin 예외를 던집니다.
-
-## 라이선스
-
-[MIT](LICENSE)
+[실행 코드](https://github.com/Rust-Inside/sample-android-sdk/blob/main/example/src/main/kotlin/ReportExample.kt) · [v0.3.0 릴리스](https://github.com/Rust-Inside/sample-android-sdk/releases/tag/v0.3.0) · [MIT](LICENSE)
