@@ -2,11 +2,11 @@
 
 [한국어](README.ko.md)
 
-Use this HTTP client to read the signed-in profile and submit a post report. The Rust server saves the report in SQLite and returns a receipt.
+This Kotlin client uses OkHttp to call the Rust API.
 
 ## Installation
 
-Download the Kotlin Gradle library below. The example includes it as a composite build and links the HTTP client. Run these commands from this repository with JDK 17.
+With JDK 17, run this from the repository root to download the library for the example’s Gradle composite build.
 
 ```sh
 bash example/prepare.sh
@@ -20,11 +20,11 @@ val profile = api.getMe()
 val receipt = api.report(ReportRequest(targetId = "post-42", reason = ReportReason.SPAM))
 ```
 
-The example sets the Bearer header on its own OkHttp client. In Android, add the INTERNET manifest permission and call the synchronous SDK on a background dispatcher. An emulator can reach the host through `10.0.2.2`. For local HTTP, configure debug-only cleartext access or use HTTPS.
+OkHttp sends the Bearer token. On Android, declare INTERNET and call the SDK off the main thread. The server returns a receipt after saving the report in SQLite. An emulator reaches the host at `10.0.2.2`. Use HTTPS or allow cleartext HTTP in debug builds.
 
 ## Run the example
 
-Start the [Rust server](https://github.com/Rust-Inside/sample-rust-core), set the same `SAMPLE_API_TOKEN` in the example shell, and run from the default branch of this repository. `SAMPLE_API_ORIGIN` defaults to `http://127.0.0.1:8080`.
+Start the [Rust server](https://github.com/Rust-Inside/sample-rust-core). Set the same `SAMPLE_API_TOKEN` in your shell and run the example from main. `SAMPLE_API_ORIGIN` defaults to `http://127.0.0.1:8080`.
 
 ```sh
 cd example
